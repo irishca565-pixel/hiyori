@@ -4,14 +4,13 @@
   <meta charset="UTF-8" /><meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Коллекция Ики Хиёри</title>
   <script>
-    const SUPABASE_URL = "https://qnibxdswpoikjtfddlxe.supabase.co/rest/v1/";
-    const SUPABASE_KEY = "sb_publishable_AwyPn59daseeukCjW5zCWw_bqZCGH7P";
+    const SUPABASE_URL = "СЮДА_ВСТАВИТЬ_PROJECT_URL";
+    const SUPABASE_KEY = "СЮДА_ВСТАВИТЬ_ANON_PUBLIC";
   </script>
-  <script src="https://jsdelivr.net"></script>
   <script src="data.js"></script>
   <style>
     :root{--bg:#f3f4f6;--c:#fff;--p:#6d28d9;--l:#ede9fe;--ok:#059669;--okb:#d1fae5;--b:#e5e7eb}
-    *{box-sizing:border-box;font-family:sans-serif}body{margin:0;background:var(--bg);color:#111}
+    * {box-sizing:border-box;font-family:sans-serif}body{margin:0;background:var(--bg);color:#111}
     header{background:var(--c);border-bottom:1px solid var(--b);padding:10px 14px;display:flex;justify-content:space-between;align-items:center;position:sticky;top:0;z-index:20;flex-wrap:wrap;gap:6px}
     .wrap{max-width:1200px;margin:12px auto;padding:0 10px}.box{max-width:480px;margin:30px auto;background:var(--c);padding:20px;border-radius:12px;text-align:center}
     input,select{width:100%;padding:9px;margin:6px 0 10px;border:1px solid var(--b);border-radius:8px;font-size:14px}
@@ -32,8 +31,8 @@
   </style>
 </head>
 <body>
-  <div id="ls" class="box"><h3>🌸 Коллекция Ики Хиёри</h3><p id="lm">Загрузка базы...</p>
-    <div id="lf" class="hide"><input id="ln" placeholder="Ваш ник..." /><button style="width:100%" onclick="login()">Войти</button><div id="qp" class="q"></div></div>
+  <div id="ls" class="box"><h3>🌸 Коллекция Ики Хиёри</h3><p id="lm">Подключение к базе...</p>
+    <div id="lf" class="hidden"><input id="ln" placeholder="Ваш ник..." /><button style="width:100%" onclick="login()">Войти</button><div id="qp" class="q"></div></div>
   </div>
   <div id="as" class="hide">
     <header><strong style="color:var(--p)">🌸 Ики Хиёри</strong>
@@ -63,10 +62,27 @@
     </div>
   </div>
   <script>
-    const sb=supabase.createClient(SUPABASE_URL,SUPABASE_KEY);let db=null,me=localStorage.getItem("h_me");
+    let db=null,me=localStorage.getItem("h_me");
+    const hdr={"apikey":SUPABASE_KEY,"Authorization":"Bearer "+SUPABASE_KEY,"Content-Type":"application/json"};
     function initDB(){const fl=[],dn={};let i=1;for(const[c,ns]of Object.entries(initialFlowersByCat))ns.forEach(n=>fl.push({id:"f"+i++,c,n}));initialPlayers.forEach(p=>{dn[p]={};(initialDoneMap[p]||[]).forEach(x=>{const f=fl.find(z=>z.n.toLowerCase()===x.toLowerCase());if(f)dn[p][f.id]=1})});return{p:initialPlayers,f:fl,d:dn}}
-    async function load(){sy.textContent="⏳";const{data,error}=await sb.from("guild_state").select("data").eq("id",1).maybeSingle();if(error)return alert(error.message);if(!data){db=initDB();await save()}else db=data.data;sy.textContent="☁";me&&db.p.includes(me)?show():showL()}
-    async function save(){sy.textContent="⏳";const{error}=await sb.from("guild_state").upsert({id:1,data:db,updated_at:new Date().toISOString()});sy.textContent=error?"⚠":"☁"}
+    async function load(){
+      sy.textContent="⏳";
+      try{
+        if(typeof initialPlayers==="undefined")throw new Error("Файл data.js не загрузился");
+        const r=await fetch(SUPABASE_URL+"/rest/v1/guild_state?id=eq.1&select=data",{headers:hdr});
+        if(!r.ok)throw new Error("Код ответа Supabase: "+r.status);
+        const rows=await r.json();
+        if(!rows.length){db=initDB();await save()}else db=rows[0].data;
+        sy.textContent="☁";me&&db.p.includes(me)?show():showL();
+      }catch(e){lm.innerHTML="<b style='color:red'>Ошибка:</b> "+e.message+"<br><small>Проверьте ключи или отключите/включите VPN</small>";sy.textContent="⚠"}
+    }
+    async function save(){
+      sy.textContent="⏳";
+      try{
+        const r=await fetch(SUPABASE_URL+"/rest/v1/guild_state",{method:"POST",headers:{...hdr,"Prefer":"resolution=merge-duplicates"},body:JSON.stringify({id:1,data:db,updated_at:new Date().toISOString()})});
+        sy.textContent=r.ok?"☁":"⚠";
+      }catch{sy.textContent="⚠"}
+    }
     function showL(){lm.classList.add("hide");lf.classList.remove("hide");qp.innerHTML=db.p.map(p=>`<button class="s sm" onclick="ln.value='${p.replace(/'/g,"\\'")}';login()">${p}</button>`).join("")}
     async function login(){const n=ln.value.trim();if(!n)return;if(!db.p.includes(n)){db.p.push(n);db.d[n]={};await save()}me=n;localStorage.setItem("h_me",n);show()}
     function logout(){localStorage.removeItem("h_me");me=null;as.classList.add("hide");ls.classList.remove("hide");showL()}
@@ -75,7 +91,7 @@
     function tab(id,b){document.querySelectorAll(".tab").forEach(x=>x.classList.remove("on"));b.classList.add("on");["my","all","add"].forEach(x=>document.getElementById("t-"+x).classList.toggle("hide",x!==id));id==="my"?rMy():id==="all"?rDB():upd()}
     function rMy(){const p=sp.value||me,q=qf.value.trim().toLowerCase(),s=fs.value,cs=[...new Set(db.f.map(x=>x.c))];cats.innerHTML=cs.map(c=>{const all=db.f.filter(x=>x.c===c),cnt=all.filter(x=>db.d[p]?.[x.id]).length,ls=all.filter(x=>{const d=!!db.d[p]?.[x.id];return(!q||x.n.toLowerCase().includes(q))&&(s==="all"||(s==="d"&&d)||(s==="t"&&!d))});return ls.length?`<div class="blk"><div class="hd"><span>${c}</span><span>${cnt}/${all.length}</span></div><div class="grid">`+ls.map(f=>{const d=!!db.d[p]?.[f.id],ow=db.p.filter(x=>db.d[x]?.[f.id]).length;return`<div class="crd ${d?'d':''}"><div><b>${f.n}</b><div style="font-size:11px;color:#666">Есть у ${ow} чел.</div></div><button class="sb ${d?'y':'n'}" onclick="tog('${p.replace(/'/g,"\\'")}','${f.id}')">${d?'✔ Выведен':'Не выведен'}</button></div>`}).join("")+`</div></div>`:""}).join("")}
     async function tog(p,id){db.d[p]=db.d[p]||{};db.d[p][id]=!db.d[p][id];document.getElementById("t-my").classList.contains("hide")?rDB():rMy();await save()}
-    function rDB(){const q=dq.value.trim().toLowerCase(),cf=dc.value,ls=db.f.filter(x=>(cf==="all"||x.c===cf)&&(!q||x.n.toLowerCase().includes(q)));dt.innerHTML=`<tr><th>Цветок</th><th>Всего</th>`+db.p.map(p=>`<th title="${p}">${p.split("(").trim()}</th>`).join("")+`</tr>`+ls.map(f=>{const cnt=db.p.reduce((a,p)=>a+(db.d[p]?.[f.id]?1:0),0);return`<tr><td><b>${f.n}</b></td><td><b>${cnt}</b></td>`+db.p.map(p=>{const d=!!db.d[p]?.[f.id];return`<td class="${d?'cy':'cn'}" onclick="tog('${p.replace(/'/g,"\\'")}','${f.id}')">${d?'✔':'—'}</td>`}).join("")+`</tr>`}).join("")}
+    function rDB(){const q=dq.value.trim().toLowerCase(),cf=dc.value,ls=db.f.filter(x=>(cf==="all"||x.c===cf)&&(!q||x.n.toLowerCase().includes(q)));dt.innerHTML=`<tr><th>Цветок</th><th>Всего</th>`+db.p.map(p=>`<th title="${p}">${p.split("(")[0].trim()}</th>`).join("")+`</tr>`+ls.map(f=>{const cnt=db.p.reduce((a,p)=>a+(db.d[p]?.[f.id]?1:0),0);return`<tr><td><b>${f.n}</b></td><td><b>${cnt}</b></td>`+db.p.map(p=>{const d=!!db.d[p]?.[f.id];return`<td class="${d?'cy':'cn'}" onclick="tog('${p.replace(/'/g,"\\'")}','${f.id}')">${d?'✔':'—'}</td>`}).join("")+`</tr>`}).join("")}
     async function addF(){const c=nc.value.trim()||"Раздел 3: Основные цветы",n=nf.value.trim();if(!n)return;db.f.push({id:"f"+Date.now(),c,n});upd();nf.value="";await save();alert("Добавлено!")}
     async function addP(){const n=np.value.trim();if(!n||db.p.includes(n))return;db.p.push(n);db.d[n]={};upd();np.value="";await save();alert("Добавлено!")}
     load();
