@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" /><meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Коллекция Ики Хиёри</title>
+  <script>
+    const SUPABASE_URL = "https://qnibxdswpoikjtfddlxe.supabase.co/rest/v1/";
+    const SUPABASE_KEY = "sb_publishable_AwyPn59daseeukCjW5zCWw_bqZCGH7P";
+  </script>
+  <script src="https://jsdelivr.net"></script>
+  <script src="data.js"></script>
+  <style>
+    :root{--bg:#f3f4f6;--c:#fff;--p:#6d28d9;--l:#ede9fe;--ok:#059669;--okb:#d1fae5;--b:#e5e7eb}
+    *{box-sizing:border-box;font-family:sans-serif}body{margin:0;background:var(--bg);color:#111}
+    header{background:var(--c);border-bottom:1px solid var(--b);padding:10px 14px;display:flex;justify-content:space-between;align-items:center;position:sticky;top:0;z-index:20;flex-wrap:wrap;gap:6px}
+    .wrap{max-width:1200px;margin:12px auto;padding:0 10px}.box{max-width:480px;margin:30px auto;background:var(--c);padding:20px;border-radius:12px;text-align:center}
+    input,select{width:100%;padding:9px;margin:6px 0 10px;border:1px solid var(--b);border-radius:8px;font-size:14px}
+    .q{display:flex;flex-wrap:wrap;gap:5px;justify-content:center;max-height:200px;overflow-y:auto;padding:8px;background:#f9fafb;border-radius:8px;margin-top:8px}
+    button{background:var(--p);color:#fff;border:0;padding:8px 12px;border-radius:8px;cursor:pointer;font-size:13px}
+    button.s{background:#e5e7eb;color:#111}button.sm{padding:4px 8px;font-size:12px}
+    .tabs,.bar{display:flex;gap:6px;margin-bottom:12px;flex-wrap:wrap}.bar{background:var(--c);padding:10px;border-radius:10px}.bar input,.bar select{margin:0;flex:1;min-width:140px}
+    .tab{background:var(--c);color:#111;border:1px solid var(--b)}.tab.on{background:var(--p);color:#fff;border-color:var(--p)}
+    .blk{background:var(--c);border-radius:10px;padding:12px;margin-bottom:14px}
+    .hd{display:flex;justify-content:space-between;margin-bottom:10px;padding-bottom:6px;border-bottom:2px solid var(--l);font-weight:700;color:var(--p)}
+    .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:8px}
+    .crd{border:1px solid var(--b);border-radius:8px;padding:9px;display:flex;justify-content:space-between;align-items:center;gap:6px}.crd.d{background:#f0fdf4;border-color:#86efac}
+    .sb{padding:5px 9px;border-radius:14px;font-size:12px;font-weight:600}.sb.y{background:var(--okb);color:var(--ok)}.sb.n{background:#f3f4f6;color:#666;border:1px solid #ccc}
+    .tw{overflow:auto;max-height:72vh;background:var(--c);border-radius:10px;border:1px solid var(--b)}
+    table{width:100%;border-collapse:collapse;font-size:12px}th,td{padding:6px 8px;border:1px solid var(--b);text-align:center;white-space:nowrap}
+    th{background:var(--l);position:sticky;top:0;z-index:5}td:first-child,th:first-child{text-align:left;position:sticky;left:0;z-index:6;background:#fff}th:first-child{background:var(--l);z-index:7}
+    .cy{background:var(--okb);color:var(--ok);font-weight:700}.cn{color:#ccc}.hide{display:none!important}
+  </style>
+</head>
+<body>
+  <div id="ls" class="box"><h3>🌸 Коллекция Ики Хиёри</h3><p id="lm">Загрузка базы...</p>
+    <div id="lf" class="hide"><input id="ln" placeholder="Ваш ник..." /><button style="width:100%" onclick="login()">Войти</button><div id="qp" class="q"></div></div>
+  </div>
+  <div id="as" class="hide">
+    <header><strong style="color:var(--p)">🌸 Ики Хиёри</strong>
+      <div style="display:flex;gap:6px;align-items:center;font-size:12px">
+        <span id="sy">☁</span><button class="s sm" onclick="load()">🔄</button><b id="ul"></b><button class="s sm" onclick="logout()">Выйти</button>
+      </div>
+    </header>
+    <div class="wrap">
+      <div class="tabs">
+        <button class="tab on" onclick="tab('my',this)">🌿 Цветы игрока</button>
+        <button class="tab" onclick="tab('all',this)">📊 Вся база</button>
+        <button class="tab" onclick="tab('add',this)">➕ Добавить</button>
+      </div>
+      <div id="t-my">
+        <div class="bar"><select id="sp" onchange="rMy()"></select><input id="qf" placeholder="Поиск..." oninput="rMy()" />
+          <select id="fs" onchange="rMy()"><option value="all">Все</option><option value="d">Выведены</option><option value="t">Не выведены</option></select>
+        </div><div id="cats"></div>
+      </div>
+      <div id="t-all" class="hide">
+        <div class="bar"><input id="dq" placeholder="Поиск цветка..." oninput="rDB()" /><select id="dc" onchange="rDB()"><option value="all">Все разделы</option></select></div>
+        <div class="tw"><table id="dt"></table></div>
+      </div>
+      <div id="t-add" class="hide">
+        <div class="blk"><div class="hd">Новый цветок</div><input id="nc" placeholder="Раздел..." list="cl" /><datalist id="cl"></datalist><input id="nf" placeholder="Название..." /><button onclick="addF()">Добавить</button></div>
+        <div class="blk"><div class="hd">Новый игрок</div><input id="np" placeholder="Ник..." /><button onclick="addP()">Добавить</button></div>
+      </div>
+    </div>
+  </div>
+  <script>
+    const sb=supabase.createClient(SUPABASE_URL,SUPABASE_KEY);let db=null,me=localStorage.getItem("h_me");
+    function initDB(){const fl=[],dn={};let i=1;for(const[c,ns]of Object.entries(initialFlowersByCat))ns.forEach(n=>fl.push({id:"f"+i++,c,n}));initialPlayers.forEach(p=>{dn[p]={};(initialDoneMap[p]||[]).forEach(x=>{const f=fl.find(z=>z.n.toLowerCase()===x.toLowerCase());if(f)dn[p][f.id]=1})});return{p:initialPlayers,f:fl,d:dn}}
+    async function load(){sy.textContent="⏳";const{data,error}=await sb.from("guild_state").select("data").eq("id",1).maybeSingle();if(error)return alert(error.message);if(!data){db=initDB();await save()}else db=data.data;sy.textContent="☁";me&&db.p.includes(me)?show():showL()}
+    async function save(){sy.textContent="⏳";const{error}=await sb.from("guild_state").upsert({id:1,data:db,updated_at:new Date().toISOString()});sy.textContent=error?"⚠":"☁"}
+    function showL(){lm.classList.add("hide");lf.classList.remove("hide");qp.innerHTML=db.p.map(p=>`<button class="s sm" onclick="ln.value='${p.replace(/'/g,"\\'")}';login()">${p}</button>`).join("")}
+    async function login(){const n=ln.value.trim();if(!n)return;if(!db.p.includes(n)){db.p.push(n);db.d[n]={};await save()}me=n;localStorage.setItem("h_me",n);show()}
+    function logout(){localStorage.removeItem("h_me");me=null;as.classList.add("hide");ls.classList.remove("hide");showL()}
+    function show(){ls.classList.add("hide");as.classList.remove("hide");ul.textContent=me;upd();rMy()}
+    function upd(){const v=sp.value||me;sp.innerHTML=db.p.map(p=>`<option value="${p}" ${p===v?"selected":""}>${p}</option>`).join("");const cs=[...new Set(db.f.map(x=>x.c))];dc.innerHTML=`<option value="all">Все разделы</option>`+cs.map(c=>`<option value="${c}">${c}</option>`).join("");cl.innerHTML=cs.map(c=>`<option value="${c}">`).join("")}
+    function tab(id,b){document.querySelectorAll(".tab").forEach(x=>x.classList.remove("on"));b.classList.add("on");["my","all","add"].forEach(x=>document.getElementById("t-"+x).classList.toggle("hide",x!==id));id==="my"?rMy():id==="all"?rDB():upd()}
+    function rMy(){const p=sp.value||me,q=qf.value.trim().toLowerCase(),s=fs.value,cs=[...new Set(db.f.map(x=>x.c))];cats.innerHTML=cs.map(c=>{const all=db.f.filter(x=>x.c===c),cnt=all.filter(x=>db.d[p]?.[x.id]).length,ls=all.filter(x=>{const d=!!db.d[p]?.[x.id];return(!q||x.n.toLowerCase().includes(q))&&(s==="all"||(s==="d"&&d)||(s==="t"&&!d))});return ls.length?`<div class="blk"><div class="hd"><span>${c}</span><span>${cnt}/${all.length}</span></div><div class="grid">`+ls.map(f=>{const d=!!db.d[p]?.[f.id],ow=db.p.filter(x=>db.d[x]?.[f.id]).length;return`<div class="crd ${d?'d':''}"><div><b>${f.n}</b><div style="font-size:11px;color:#666">Есть у ${ow} чел.</div></div><button class="sb ${d?'y':'n'}" onclick="tog('${p.replace(/'/g,"\\'")}','${f.id}')">${d?'✔ Выведен':'Не выведен'}</button></div>`}).join("")+`</div></div>`:""}).join("")}
+    async function tog(p,id){db.d[p]=db.d[p]||{};db.d[p][id]=!db.d[p][id];document.getElementById("t-my").classList.contains("hide")?rDB():rMy();await save()}
+    function rDB(){const q=dq.value.trim().toLowerCase(),cf=dc.value,ls=db.f.filter(x=>(cf==="all"||x.c===cf)&&(!q||x.n.toLowerCase().includes(q)));dt.innerHTML=`<tr><th>Цветок</th><th>Всего</th>`+db.p.map(p=>`<th title="${p}">${p.split("(").trim()}</th>`).join("")+`</tr>`+ls.map(f=>{const cnt=db.p.reduce((a,p)=>a+(db.d[p]?.[f.id]?1:0),0);return`<tr><td><b>${f.n}</b></td><td><b>${cnt}</b></td>`+db.p.map(p=>{const d=!!db.d[p]?.[f.id];return`<td class="${d?'cy':'cn'}" onclick="tog('${p.replace(/'/g,"\\'")}','${f.id}')">${d?'✔':'—'}</td>`}).join("")+`</tr>`}).join("")}
+    async function addF(){const c=nc.value.trim()||"Раздел 3: Основные цветы",n=nf.value.trim();if(!n)return;db.f.push({id:"f"+Date.now(),c,n});upd();nf.value="";await save();alert("Добавлено!")}
+    async function addP(){const n=np.value.trim();if(!n||db.p.includes(n))return;db.p.push(n);db.d[n]={};upd();np.value="";await save();alert("Добавлено!")}
+    load();
+  </script>
+</body>
+</html>
